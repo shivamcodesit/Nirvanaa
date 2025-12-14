@@ -1,0 +1,13 @@
+{
+  "name": "auchitya-platform",
+  "version": "1.0.0",
+  "scripts": {
+    "install-all": "npm install && cd nirvanaa-frontend && npm install && cd ../nirvanaa-backend && npm install",
+    "dev": "concurrently \"npm run dev --prefix nirvanaa-frontend\" \"npm run dev --prefix nirvanaa-backend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {}
+}

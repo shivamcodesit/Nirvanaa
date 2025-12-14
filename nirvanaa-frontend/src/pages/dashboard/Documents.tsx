@@ -41,23 +41,25 @@ const documentSchema = z.object({
 
 type DocumentFormValues = z.infer<typeof documentSchema>;
 
-const fetchDocuments = async () => {
-    const res = await api.get("/documents");
-    return res.data;
+import { Case, CaseDocument } from "@/types";
+
+const fetchDocuments = async (): Promise<CaseDocument[]> => {
+  const res = await api.get<CaseDocument[]>("/documents");
+  return res.data;
 };
 
-const fetchCases = async () => {
-    const res = await api.get("/cases");
-    return res.data;
+const fetchCases = async (): Promise<Case[]> => {
+  const res = await api.get<Case[]>("/cases");
+  return res.data;
 };
 
 const formatBytes = (bytes: number, decimals = 2) => {
-    if (!bytes) return '0 Bytes';
-    const k = 1024;
-    const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  if (!bytes) return '0 Bytes';
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
 export default function Documents() {
@@ -69,7 +71,7 @@ export default function Documents() {
 
   const form = useForm<DocumentFormValues>({
     resolver: zodResolver(documentSchema),
-      defaultValues: {
+    defaultValues: {
       fileName: "",
       caseId: "",
       checklistItem: "",
@@ -104,16 +106,16 @@ export default function Documents() {
   };
 
   const { data: documents = [], isLoading } = useQuery({
-      queryKey: ["documents"],
-      queryFn: fetchDocuments
+    queryKey: ["documents"],
+    queryFn: fetchDocuments
   });
 
   const { data: cases = [] } = useQuery({
-      queryKey: ["cases"],
-      queryFn: fetchCases
+    queryKey: ["cases"],
+    queryFn: fetchCases
   });
 
-  const filteredDocs = documents.filter((doc: any) => 
+  const filteredDocs = documents.filter((doc: CaseDocument) =>
     (doc.fileName?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
     (doc.checklistItem?.toLowerCase() || "").includes(searchTerm.toLowerCase())
   );
@@ -129,95 +131,95 @@ export default function Documents() {
 
       <div className="grid gap-6">
         <Card>
-            <CardHeader className="flex flex-col sm:flex-row items-center justify-between space-y-2 sm:space-y-0 pb-4">
-                <CardTitle className="text-xl font-semibold flex items-center gap-2">
-                    <FileText className="h-5 w-5"/> All Documents
-                </CardTitle>
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <div className="relative w-full sm:w-auto">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          type="search"
-                          placeholder="Search files..."
-                          className="pl-8 w-full sm:w-[250px]"
-                          value={searchTerm}
-                          onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <Button variant="outline" size="icon">
-                        <Filter className="h-4 w-4" />
-                    </Button>
-                </div>
-            </CardHeader>
-            <CardContent>
-                <div className="rounded-md border">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Document Name</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead className="hidden sm:table-cell">Checklist Item</TableHead>
-                                <TableHead className="hidden md:table-cell">Size</TableHead>
-                                <TableHead className="hidden md:table-cell">Upload Date</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead className="text-right">Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {isLoading ? (
-                                <TableRow>
-                                    <TableCell colSpan={7} className="h-24 text-center">
-                                        Loading documents...
-                                    </TableCell>
-                                </TableRow>
-                            ) : filteredDocs.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={7} className="h-24 text-center">
-                                        No documents found.
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                filteredDocs.map((doc: any) => (
-                                    <TableRow key={doc.id}>
-                                        <TableCell className="font-medium">
-                                            <div className="flex items-center gap-2">
-                                                <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                                                <span className="truncate max-w-[150px] sm:max-w-xs" title={doc.fileName}>{doc.fileName}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>{doc.mimeType?.split('/')[1]?.toUpperCase() || 'N/A'}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">
-                                            <Badge variant="outline" className="whitespace-nowrap">{doc.checklistItem}</Badge>
-                                        </TableCell>
-                                        <TableCell className="hidden md:table-cell">{doc.size ? formatBytes(doc.size) : 'N/A'}</TableCell>
-                                        <TableCell className="hidden md:table-cell whitespace-nowrap">
-                                            {doc.updatedAt ? format(new Date(doc.updatedAt), "MMM d, yyyy") : "N/A"}
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge variant={
-                                                doc.status === "VERIFIED" ? "default" : 
-                                                doc.status === "REJECTED" ? "destructive" : "secondary"
-                                            }>
-                                                {doc.status || "PENDING"}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <Button variant="ghost" size="icon" title="View">
-                                                    <Eye className="h-4 w-4" />
-                                                </Button>
-                                                <Button variant="ghost" size="icon" title="Download">
-                                                    <Download className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </div>
-            </CardContent>
+          <CardHeader className="flex flex-col sm:flex-row items-center justify-between space-y-2 sm:space-y-0 pb-4">
+            <CardTitle className="text-xl font-semibold flex items-center gap-2">
+              <FileText className="h-5 w-5" /> All Documents
+            </CardTitle>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-auto">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Search files..."
+                  className="pl-8 w-full sm:w-[250px]"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <Button variant="outline" size="icon">
+                <Filter className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Document Name</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead className="hidden sm:table-cell">Checklist Item</TableHead>
+                    <TableHead className="hidden md:table-cell">Size</TableHead>
+                    <TableHead className="hidden md:table-cell">Upload Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="h-24 text-center">
+                        Loading documents...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredDocs.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="h-24 text-center">
+                        No documents found.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredDocs.map((doc: CaseDocument) => (
+                      <TableRow key={doc.id}>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                            <span className="truncate max-w-[150px] sm:max-w-xs" title={doc.fileName}>{doc.fileName}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>{doc.mimeType?.split('/')[1]?.toUpperCase() || 'N/A'}</TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          <Badge variant="outline" className="whitespace-nowrap">{doc.checklistItem}</Badge>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">{doc.size ? formatBytes(doc.size) : 'N/A'}</TableCell>
+                        <TableCell className="hidden md:table-cell whitespace-nowrap">
+                          {doc.updatedAt ? format(new Date(doc.updatedAt), "MMM d, yyyy") : "N/A"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={
+                            doc.status === "VERIFIED" ? "default" :
+                              doc.status === "REJECTED" ? "destructive" : "secondary"
+                          }>
+                            {doc.status || "PENDING"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="icon" title="View">
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button variant="ghost" size="icon" title="Download">
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
         </Card>
       </div>
       <Sheet open={isUploadOpen} onOpenChange={setIsUploadOpen}>
@@ -235,31 +237,31 @@ export default function Documents() {
               <Label htmlFor="caseId">Select Case</Label>
               <Select onValueChange={(val) => form.setValue("caseId", val)}>
                 <SelectTrigger>
-                    <SelectValue placeholder="Select a case" />
+                  <SelectValue placeholder="Select a case" />
                 </SelectTrigger>
                 <SelectContent>
-                    {cases.map((c: any) => (
-                        <SelectItem key={c.id} value={c.id}>
-                            {c.caseTitle} ({c.caseNumber})
-                        </SelectItem>
-                    ))}
+                  {cases.map((c: Case) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.caseTitle} ({c.caseNumber})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="checklistItem">Type / Checklist Item</Label>
-               <Select onValueChange={(val) => form.setValue("checklistItem", val)}>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Select document type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Petition">Petition</SelectItem>
-                        <SelectItem value="Evidence">Evidence</SelectItem>
-                        <SelectItem value="Order">Order</SelectItem>
-                        <SelectItem value="Statement">Statement</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                    </SelectContent>
-                 </Select>
+              <Select onValueChange={(val) => form.setValue("checklistItem", val)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select document type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Petition">Petition</SelectItem>
+                  <SelectItem value="Evidence">Evidence</SelectItem>
+                  <SelectItem value="Order">Order</SelectItem>
+                  <SelectItem value="Statement">Statement</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <SheetFooter>
               <Button type="submit" disabled={createDocumentMutation.isPending}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -25,7 +25,7 @@ export default function Login() {
         localStorage.setItem("token", data.token);
         localStorage.setItem("role", data.role);
         localStorage.setItem("user", JSON.stringify(data.user));
-        
+
         // Redirect based on role
         if (data.role === "JUDGE") navigate("/dashboard/judge");
         else if (data.role === "LAWYER") navigate("/dashboard/lawyer");
@@ -35,7 +35,7 @@ export default function Login() {
         alert(data.message || "Login failed");
       }
     },
-    onError: (error: any) => {
+    onError: (error: AxiosError<{ message: string }>) => {
       console.log("Login error response:", error.response?.data);
       const msg = error.response?.data?.message || "Login failed";
       alert(`Login failed: ${msg}`);
@@ -67,13 +67,13 @@ export default function Login() {
               </div>
             </div>
             <div className="pt-4 flex justify-between">
-                <Button variant="outline" type="button" onClick={() => navigate("/")}>Cancel</Button>
-                <Button type="submit" disabled={loginMutation.isPending}>{loginMutation.isPending ? "Logging in..." : "Login"}</Button>
+              <Button variant="outline" type="button" onClick={() => navigate("/")}>Cancel</Button>
+              <Button type="submit" disabled={loginMutation.isPending}>{loginMutation.isPending ? "Logging in..." : "Login"}</Button>
             </div>
           </form>
         </CardContent>
         <CardFooter className="flex justify-center">
-            <p className="text-sm text-muted-foreground">Don't have an account? <Link to="/register" className="text-primary hover:underline">Register</Link></p>
+          <p className="text-sm text-muted-foreground">Don't have an account? <Link to="/register" className="text-primary hover:underline">Register</Link></p>
         </CardFooter>
       </Card>
     </div>

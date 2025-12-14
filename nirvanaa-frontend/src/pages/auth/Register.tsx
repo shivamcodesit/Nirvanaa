@@ -1,11 +1,14 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Check, Lock, Scale, Gavel, FileText, ShieldCheck } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 
@@ -18,7 +21,7 @@ export default function Register() {
     confirmPassword: "",
     role: "LAWYER" // Default
   });
-  
+
   const [passwordCriteria, setPasswordCriteria] = useState({
     length: false,
     upper: false,
@@ -27,17 +30,18 @@ export default function Register() {
     special: false
   });
 
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+
   const navigate = useNavigate();
 
   const registerMutation = useMutation({
     mutationFn: async () => {
-      // Ensure we send the data structure the backend expects
       const res = await axios.post(`${API_URL}/auth/register`, {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         password: formData.password,
-        confirmPassword: formData.confirmPassword, // Backend now validates this
+        confirmPassword: formData.confirmPassword,
         role: formData.role
       });
       return res.data;
@@ -50,108 +54,251 @@ export default function Register() {
         alert(data.message || "Registration failed");
       }
     },
-    onError: (error: any) => {
-        console.log("Registration error response:", error.response?.data);
-        const msg = error.response?.data?.message || "Registration failed";
-        alert(`Error: ${msg}`);
+    onError: (error: AxiosError<{ message: string }>) => {
+      console.log("Registration error response:", error.response?.data);
+      const msg = error.response?.data?.message || "Registration failed";
+      alert(`Error: ${msg}`);
     }
   });
 
   const validatePassword = (pass: string) => {
     const criteria = {
-        length: pass.length >= 8,
-        upper: /[A-Z]/.test(pass),
-        lower: /[a-z]/.test(pass),
-        number: /[0-9]/.test(pass),
-        special: /[^A-Za-z0-9]/.test(pass) // Adjusted regex to allow common special chars
+      length: pass.length >= 8,
+      upper: /[A-Z]/.test(pass),
+      lower: /[a-z]/.test(pass),
+      number: /[0-9]/.test(pass),
+      special: /[^A-Za-z0-9]/.test(pass)
     };
     setPasswordCriteria(criteria);
     return Object.values(criteria).every(Boolean);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormData({ ...formData, [id]: value });
-    
+
     if (id === "password") {
-        validatePassword(value);
+      validatePassword(value);
     }
+  };
+
+  const handleRoleChange = (value: string) => {
+    setFormData({ ...formData, role: value });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validatePassword(formData.password)) {
-        alert("Please meet all password requirements.");
-        return;
+      alert("Please meet all password requirements.");
+      return;
     }
     if (formData.password !== formData.confirmPassword) {
-        alert("Passwords do not match!");
-        return;
+      alert("Passwords do not match!");
+      return;
     }
     registerMutation.mutate();
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-[450px]">
-        <CardHeader>
-          <CardTitle>Create an Account</CardTitle>
-          <CardDescription>Register for Auchitya Justice Platform</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit}>
-            <div className="grid w-full items-center gap-4">
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="name">Full Name</Label>
-                <Input id="name" placeholder="John Doe" value={formData.name} onChange={handleChange} required />
-              </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="name@court.com" value={formData.email} onChange={handleChange} required />
-              </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" placeholder="9876543210" value={formData.phone} onChange={handleChange} required />
-              </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="role">Role</Label>
-                <select id="role" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50" value={formData.role} onChange={handleChange}>
-                    <option value="LAWYER">Lawyer</option>
-                    <option value="JUDGE">Judge</option>
-                    <option value="STAFF">Court Staff</option>
-                </select>
-              </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" value={formData.password} onChange={handleChange} required />
-                
-                {/* Password Strength Indicators */}
-                <div className="text-xs space-y-1 mt-2 p-3 bg-muted rounded-md text-muted-foreground">
-                    <p className="font-medium mb-1">Password Guidelines:</p>
-                    <div className="grid grid-cols-2 gap-1">
-                        <span className={passwordCriteria.length ? "text-green-600 font-medium" : ""}>• 8+ Characters</span>
-                        <span className={passwordCriteria.upper ? "text-green-600 font-medium" : ""}>• Uppercase (A-Z)</span>
-                        <span className={passwordCriteria.lower ? "text-green-600 font-medium" : ""}>• Lowercase (a-z)</span>
-                        <span className={passwordCriteria.number ? "text-green-600 font-medium" : ""}>• Number (0-9)</span>
-                        <span className={passwordCriteria.special ? "text-green-600 font-medium" : ""}>• Special Char</span>
-                    </div>
+    <div className="flex items-center justify-center min-h-screen bg-background p-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="w-full max-w-[460px] space-y-6">
+        <div className="text-center space-y-2">
+          <h1 className="text-[2rem] font-[800] tracking-[-0.02em] text-foreground">
+            Create an Account
+          </h1>
+          <p className="text-[#64748B] text-[0.95rem]">
+            Register for Auchitya Justice Platform
+          </p>
+        </div>
+
+        <Card className="border-border/50 shadow-xl shadow-slate-200/40 dark:shadow-none bg-card/50 backdrop-blur-sm">
+          <CardHeader className="space-y-1 pb-2">
+            {/* Header content moved outside for better visual hierarchy as per design, but keeping Card structure */}
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+
+              <div className="space-y-5">
+                {/* Full Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Full Name
+                  </Label>
+                  <Input
+                    id="name"
+                    placeholder="John Doe"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus-visible:border-[#C89B3C] focus-visible:ring-[3px] focus-visible:ring-[#C89B3C]/15 placeholder:text-[#94A3B8] transition-all duration-200"
+                  />
+                </div>
+
+                {/* Email */}
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Email
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="name@court.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus-visible:border-[#C89B3C] focus-visible:ring-[3px] focus-visible:ring-[#C89B3C]/15 placeholder:text-[#94A3B8] transition-all duration-200"
+                  />
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-2">
+                  <Label htmlFor="phone" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Phone
+                  </Label>
+                  <Input
+                    id="phone"
+                    placeholder="9876543210"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    required
+                    className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus-visible:border-[#C89B3C] focus-visible:ring-[3px] focus-visible:ring-[#C89B3C]/15 placeholder:text-[#94A3B8] transition-all duration-200"
+                  />
+                </div>
+
+                {/* Role Selection */}
+                <div className="space-y-2">
+                  <Label htmlFor="role" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Role
+                  </Label>
+                  <Select value={formData.role} onValueChange={handleRoleChange}>
+                    <SelectTrigger className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus:ring-[#C89B3C]/15 focus:border-[#C89B3C] focus:ring-[3px]">
+                      <SelectValue placeholder="Select your role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="LAWYER">
+                        <div className="flex items-center gap-2">
+                          <Scale className="h-4 w-4 text-muted-foreground" />
+                          <span>Advocate</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="JUDGE">
+                        <div className="flex items-center gap-2">
+                          <Gavel className="h-4 w-4 text-muted-foreground" />
+                          <span>Judge (Invite Only)</span>
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="STAFF">
+                        <div className="flex items-center gap-2">
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                          <span>Law Clerk/Staff</span>
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Password Section */}
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Password
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    onFocus={() => setIsPasswordFocused(true)}
+                    // onBlur={() => setIsPasswordFocused(false)} // Optional: Keep showing if needed
+                    required
+                    className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus-visible:border-[#C89B3C] focus-visible:ring-[3px] focus-visible:ring-[#C89B3C]/15 transition-all duration-200"
+                  />
+
+                  {/* Inline Checklist */}
+                  <div className={cn(
+                    "grid grid-cols-2 gap-2 text-xs transition-all duration-300 overflow-hidden",
+                    isPasswordFocused ? "opacity-100 max-h-24 mt-2" : "opacity-0 max-h-0 mt-0"
+                  )}>
+                    <CheckItem valid={passwordCriteria.length} label="8+ characters" />
+                    <CheckItem valid={passwordCriteria.upper} label="Uppercase letter" />
+                    <CheckItem valid={passwordCriteria.lower} label="Lowercase letter" />
+                    <CheckItem valid={passwordCriteria.number} label="Number" />
+                    <CheckItem valid={passwordCriteria.special} label="Special character" />
+                  </div>
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword" className="text-sm font-[600] text-[#0F172A] dark:text-slate-200">
+                    Confirm Password
+                  </Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    required
+                    className="h-12 border-[#E5E7EB] dark:border-slate-800 rounded-[12px] bg-background focus-visible:border-[#C89B3C] focus-visible:ring-[3px] focus-visible:ring-[#C89B3C]/15 transition-all duration-200"
+                  />
                 </div>
               </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="confirmPassword">Confirm Password</Label>
-                <Input id="confirmPassword" type="password" value={formData.confirmPassword} onChange={handleChange} required />
+
+              {/* Buttons */}
+              <div className="flex flex-col gap-3 pt-2">
+                <Button
+                  type="submit"
+                  disabled={registerMutation.isPending}
+                  className="h-11 bg-gradient-to-br from-[#1E3A5F] to-[#24466E] hover:shadow-lg hover:shadow-[#1E3A5F]/20 text-white font-[600] rounded-[12px] transition-all duration-280"
+                >
+                  {registerMutation.isPending ? "Creating Account..." : "Register"}
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="h-11 border border-transparent hover:border-input hover:bg-muted/50 text-muted-foreground rounded-[12px]"
+                >
+                  Cancel
+                </Button>
+              </div>
+
+            </form>
+          </CardContent>
+
+          <CardFooter className="flex flex-col gap-6 pt-0 pb-8">
+            {/* Trust Signals */}
+            <div className="flex flex-col items-center gap-2 text-center">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80">
+                <Lock className="h-3 w-3" />
+                <span>Your data is encrypted & confidential</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground/80">
+                <ShieldCheck className="h-3 w-3" />
+                <span>Compliant with Indian legal data standards</span>
               </div>
             </div>
-            <div className="pt-4 flex justify-between">
-                <Button variant="outline" type="button" onClick={() => navigate("/")}>Cancel</Button>
-                <Button type="submit" disabled={registerMutation.isPending}>{registerMutation.isPending ? "Registering..." : "Register"}</Button>
-              </div>
-          </form>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-            <p className="text-sm text-muted-foreground">Already have an account? <Link to="/login" className="text-primary hover:underline">Login</Link></p>
-        </CardFooter>
-      </Card>
+
+            <p className="text-sm text-muted-foreground">
+              Already have an account? <Link to="/login" className="text-primary hover:underline font-medium">Login</Link>
+            </p>
+          </CardFooter>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function CheckItem({ valid, label }: { valid: boolean; label: string }) {
+  return (
+    <div className={cn(
+      "flex items-center gap-1.5 transition-colors duration-200",
+      valid ? "text-green-600 dark:text-green-500" : "text-muted-foreground"
+    )}>
+      {valid ? (
+        <Check className="h-3.5 w-3.5 shrink-0" />
+      ) : (
+        <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30 shrink-0 mx-1" />
+      )}
+      <span>{label}</span>
     </div>
   );
 }

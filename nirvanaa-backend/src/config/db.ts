@@ -5,7 +5,8 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is missing in .env");
+  console.warn("⚠️  DATABASE_URL is missing in .env. Using mock connection string.");
+  process.env.DATABASE_URL = "postgres://mock:mock@localhost:5432/mock_db";
 }
 
 const pool = new Pool({

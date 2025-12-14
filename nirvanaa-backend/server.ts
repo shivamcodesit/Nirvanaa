@@ -14,9 +14,14 @@ const startServer = async () => {
 
   try {
     // 1. Check DB connection
-    console.log("Connecting to database...");
-    await db.execute(sql`SELECT 1`);
-    console.log("✅ Database connected successfully.");
+    try {
+      console.log("Connecting to database...");
+      await db.execute(sql`SELECT 1`);
+      console.log("✅ Database connected successfully.");
+    } catch (dbError) {
+      console.warn("⚠️  Database credentials invalid or unreachable.");
+      console.warn("⚠️  Server starting in OFFLINE MODE. API calls needing DB will fail.");
+    }
 
     // 2. Run seeding (optional, log errors but don't crash)
     try {
@@ -28,7 +33,7 @@ const startServer = async () => {
     // 3. Start Server with Port Fallback
     const startListener = (port: number) => {
       const server = createServer(app);
-      
+
       server.listen(port, () => {
         console.log(`🚀 Server running on port ${port}`);
         console.log(`➜  API URL: http://localhost:${port}/api`);
