@@ -1,32 +1,144 @@
-# Auchitya - Legal Tech Platform
+# Auchitya — Frontend (Justice-Tech Platform)
 
-Auchitya is a comprehensive litigation management suite designed to eliminate adjournments, predict case risks, and empower advocates with courtroom-ready intelligence.
+A modern, enterprise-grade frontend for **Auchitya**, a Justice-Tech platform addressing  
+**PKPLG03 — Delays in the Justice System** by visualizing case readiness, enforcing accountability, and enabling judges to make faster, better-informed decisions.
 
-## Features
-- **Case Readiness Check**: AI verification of documents and submissions.
-- **Attendance Assurance**: Alerts for advocate and client availability.
-- **Risk Prediction Engine**: Identifies adjournment risks.
-- **Smart Case Tracking**: Dashboard for all case milestones.
-- **Live Court Status**: Real-time court status indicators.
+---
 
-## Tech Stack
-- React (Vite)
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Shadcn UI
-- Lucide React
+## 🚨 Problem Context (PKPLG03)
 
-## Cleanup Log (2025-12-13)
+Judicial delays are often caused by:
+- Unprepared cases
+- Missing documents
+- Lawyer & witness no-shows
+- Lack of real-time readiness visibility
 
-To ensure a clean and understandable codebase, the following unused files and assets were removed:
+The Auchitya frontend solves this by **making case readiness visible, actionable, and role-specific before the hearing day**.
 
-### public/
-- `logo-black.png`: Unused (replaced by `logo-white.png`).
-- `logo-brown.png`: Unused (branding color updated).
-- `logo.png`: Unused legacy logo.
-- `auchitya-hero-logo.png`: Unused hero asset.
-- `auchitya-hero-new.png`: Unused hero asset.
+---
 
-### src/
-- The codebase was scanned for unused components. Obsolete imports and duplicate logic were removed from `Landing.tsx` in previous steps.
+## 🎯 Frontend Objectives
+
+- Provide judges a **single-glance view** of case readiness
+- Enable lawyers to **confirm hearings** with accountability
+- Allow court staff to **track and validate documents**
+- Reduce adjournments through **visual readiness indicators**
+- Deliver a **premium, trustworthy UI** suitable for judicial systems
+
+---
+
+## 🧩 Core UI Modules
+
+### 🔐 Authentication & Role Selection
+- Login & Registration with:
+  - Real-time password strength indicator
+  - Visual role selector (Judge, Lawyer, Staff)
+- OTP verification flow (UI-ready)
+- Secure, trust-focused design with gold accents
+
+---
+
+### 📊 Case Readiness Visualization
+- Readiness Score Badge:
+  - 🟢 Ready (≥ 80)
+  - 🟡 Partial (50–79)
+  - 🔴 High Risk (< 50)
+- Readiness breakdown:
+  - Lawyer confirmation
+  - Witness confirmation
+  - Document completeness
+
+---
+
+### 🧑‍⚖️ Role-Based Dashboards
+
+#### 👨‍⚖️ Judge Dashboard
+- Case readiness table
+- High-risk case highlighting
+- Drag-and-drop cause list UI
+- Case detail drawer:
+  - Parties
+  - Documents
+  - Readiness breakdown
+  - Assigned lawyer
+
+---
+
+#### ⚖️ Lawyer Dashboard
+- Upcoming hearings list
+- Confirm / Decline hearing actions
+- Reputation metrics UI:
+  - Confirmation rate
+  - No-shows
+  - Response speed
+- Past hearing history
+
+---
+
+#### 🧑‍💼 Court Staff Dashboard
+- Document readiness checklist
+- Witness information management
+- Trigger SMS reminder actions (UI)
+- Hearing schedule view
+
+---
+
+### 📁 Document Readiness UI
+- Checklist-based document tracking:
+  - Affidavits
+  - Evidence
+  - ID Proofs
+  - Summons status
+- Visual completion indicators
+- Direct impact on readiness score display
+
+---
+
+### 🔍 Case Research & Insights (Non-AI)
+- Searchable case list
+- Auto-categorized tags
+- Priority flags
+- Metadata-based summaries
+
+---
+
+## 🎨 UI / UX Design System
+
+### Visual Identity
+- **Primary Theme:** Enterprise / Judicial
+- **Accent Color:** Gold `#C89B3C` (Authority & Focus)
+- **Trust Color:** Deep Blue `#1F3A5F`
+- **Dark Mode:** Slate-950 background
+
+### UI Enhancements
+- Glassmorphism cards
+- Subtle motion with Framer Motion
+- Micro-interactions using `tailwindcss-animate`
+- High-contrast typography for accessibility
+
+---
+
+## 🧱 Tech Stack (Frontend)
+
+- **Framework:** React + TypeScript (Vite)
+- **UI Library:** shadcn/ui (mandatory components)
+- **Styling:** TailwindCSS
+- **State Management:** React Query
+- **Routing:** React Router
+- **Animations:** Framer Motion
+- **Icons:** lucide-react
+
+---
+
+## 📂 Project Structure
+
+```bash
+src/
+├── components/        # Reusable UI components
+├── pages/             # Route-level pages
+├── layouts/           # Role-based layouts
+├── hooks/             # Custom hooks
+├── services/          # API services
+├── lib/               # Utilities & configs
+├── styles/            # Global styles
+└── types/             # TypeScript types
