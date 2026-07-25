@@ -25,7 +25,7 @@ The Auchitya frontend solves this by **making case readiness visible, actionable
 - Reduce adjournments through **visual readiness indicators**
 - Deliver a **premium, trustworthy UI** suitable for judicial systems
 
----
+-___
 
 ## 🧩 Core UI Modules
 
